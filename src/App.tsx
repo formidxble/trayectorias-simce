@@ -4,16 +4,18 @@ import {
   Compass,
   ExternalLink,
   GitBranch,
+  LayoutGrid,
   Rocket,
   Table2,
   TrendingUp,
 } from "lucide-react";
 import { type SubjectGroup, type TrajectoriesDataset } from "./types";
+import InteractiveMesh from "./components/InteractiveMesh";
 import TrajectoryMap from "./components/TrajectoryMap";
 import ProgressionLadder from "./components/ProgressionLadder";
 import LevelJumpSimulator from "./components/LevelJumpSimulator";
 
-type ActiveView = "map" | "ladder" | "jumps";
+type ActiveView = "mesh" | "map" | "ladder" | "jumps";
 
 const DEFAULT_MILESTONE: Record<SubjectGroup, string> = {
   Lectura: "4_Lectura",
@@ -24,7 +26,7 @@ const DEFAULT_MILESTONE: Record<SubjectGroup, string> = {
 export default function App() {
   const [dataset, setDataset] = useState<TrajectoriesDataset | null>(null);
   const [error, setError] = useState("");
-  const [view, setView] = useState<ActiveView>("map");
+  const [view, setView] = useState<ActiveView>("mesh");
   const [subject, setSubject] = useState<SubjectGroup>("Matemática");
   const [milestoneId, setMilestoneId] = useState<string>("4_Matematica");
   const [threadId, setThreadId] = useState<string>("MAT-NUM");
@@ -125,6 +127,13 @@ export default function App() {
           <nav className="nav-tabs" aria-label="Vistas principales">
             <button
               type="button"
+              className={`nav-tab ${view === "mesh" ? "active" : ""}`}
+              onClick={() => setView("mesh")}
+            >
+              <LayoutGrid size={15} /> Malla Interactiva
+            </button>
+            <button
+              type="button"
               className={`nav-tab ${view === "map" ? "active" : ""}`}
               onClick={() => setView("map")}
             >
@@ -168,6 +177,18 @@ export default function App() {
       </header>
 
       <main className="shell">
+        {view === "mesh" && (
+          <InteractiveMesh
+            dataset={dataset}
+            subject={subject}
+            onSelectSubject={handleSelectSubject}
+            milestoneId={milestoneId}
+            onSelectMilestone={setMilestoneId}
+            onCopyText={handleCopyText}
+            onJumpToThread={handleJumpToThread}
+          />
+        )}
+
         {view === "map" && (
           <TrajectoryMap
             dataset={dataset}
